@@ -1,0 +1,69 @@
+{% extends "catering/base.html" %}
+{% block title %}Dashboard · Banana Leaf Catering{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="dash-head">
+    <div><h1>Dashboard</h1><p class="lead">{{ month_label }} at a glance</p></div>
+    <div class="dash-actions">
+      <a class="btn small" href="{% url 'export_bookings' %}?month=current">Export this month (CSV)</a>
+      <a class="ghost" href="{% url 'export_bookings' %}">Export all</a>
+      <a class="ghost" href="{% url 'admin:index' %}">Open admin</a>
+    </div>
+  </div>
+
+  <div class="dash-cards">
+    <div class="dcell"><span>Events this month</span><b>{{ stats.month_total }}</b></div>
+    <div class="dcell"><span>Confirmed</span><b>{{ stats.month_confirmed }}</b></div>
+    <div class="dcell"><span>Waiting for confirmation</span><b>{{ stats.month_new }}</b></div>
+    <div class="dcell hl"><span>Confirmed revenue</span><b>₹{{ stats.month_revenue|floatformat:"0g" }}</b>
+      <small>+₹{{ stats.pipeline|floatformat:"0g" }} if pending ones are confirmed</small></div>
+  </div>
+
+  <div class="dpanel">
+    <h2>Confirmed revenue by event month</h2>
+    <div class="chart">
+      {% for c in chart %}
+      <div class="col{% if c.current %} now{% endif %}">
+        <span class="val">₹{{ c.value|floatformat:"0g" }}</span>
+        <div class="bar-wrap"><div class="bar" style="height:{{ c.pct }}%"></div></div>
+        <span class="lbl">{{ c.label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="dpanel">
+    <h2>All bookings by status</h2>
+    <p class="status-row">
+      <span class="pill new">New {{ status.new }}</span>
+      <span class="pill confirmed">Confirmed {{ status.confirmed }}</span>
+      <span class="pill cancelled">Cancelled {{ status.cancelled }}</span>
+    </p>
+  </div>
+
+  <div class="dpanel">
+    <h2>Upcoming events</h2>
+    <div class="table-wrap">
+      <table class="dt">
+        <thead><tr><th>Date</th><th>Customer</th><th>Event</th><th>Guests</th><th>Package</th><th>Status</th><th>Estimate</th><th></th></tr></thead>
+        <tbody>
+          {% for b in upcoming %}
+          <tr>
+            <td>{{ b.event_date|date:"j M Y" }}</td>
+            <td>{{ b.name }}<br><small>{{ b.phone }}</small></td>
+            <td>{{ b.get_event_type_display }}</td>
+            <td>{{ b.guests }}</td>
+            <td>{{ b.package.name|default:"-" }}</td>
+            <td><span class="pill {{ b.status }}">{{ b.get_status_display }}</span></td>
+            <td>₹{{ b.estimate|floatformat:"0g" }}</td>
+            <td><a href="{% url 'admin:catering_booking_change' b.pk %}">Edit</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8">No upcoming events.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "catering/base.html" %}
+{% block content %}
+<section class="page narrow">
+  <h1>Request received, {{ booking.name }}.</h1>
+  <p class="lead">Booking #{{ booking.pk }} for {{ booking.guests }} guests on {{ booking.event_date|date:"j F Y" }}.</p>
+  {% if booking.estimate %}<p class="total">Estimated cost: ₹{{ booking.estimate }}</p>{% endif %}
+  <p>We will call {{ booking.phone }} to confirm. Final cost may change with menu edits.</p>
+  <a class="btn" href="{% url 'home' %}">Back to packages</a>
+</section>
+{% endblock %}

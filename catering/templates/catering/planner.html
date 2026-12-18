@@ -1,0 +1,56 @@
+{% extends "catering/base.html" %}
+{% load static %}
+{% block title %}Seating planner · Banana Leaf Catering{% endblock %}
+{% block content %}
+<section class="page">
+  <h1>Event seating planner</h1>
+  <p class="lead">Click an item to add it, drag it into place, then click a table to name it and add guests. Your plan saves in this browser.</p>
+
+  <div class="sp">
+    <aside class="pal" id="pal">
+      <h2>Tables</h2>
+      <button type="button" data-add="round10"><i class="sw r"></i>Round · 10</button>
+      <button type="button" data-add="round8"><i class="sw r"></i>Round · 8</button>
+      <button type="button" data-add="rect8"><i class="sw t"></i>Rectangle · 8</button>
+      <button type="button" data-add="long12"><i class="sw t"></i>Long · 12</button>
+      <h2>Venue</h2>
+      <button type="button" data-add="stage"><i class="sw s"></i>Stage</button>
+      <button type="button" data-add="dance"><i class="sw t"></i>Dance floor</button>
+      <button type="button" data-add="buffet"><i class="sw t"></i>Buffet counter</button>
+      <button type="button" data-add="plant"><i class="sw r"></i>Plant</button>
+    </aside>
+
+    <div>
+      <div class="sp-bar">
+        <span class="stat"><b id="n-tables">0</b>tables</span>
+        <span class="stat"><b id="n-seats">0</b>seats</span>
+        <span class="stat"><b id="n-guests">0</b>guests</span>
+        <span class="sp-sp"></span>
+        <span id="status"></span>
+        <button type="button" class="ghost" id="print">Print</button>
+        <button type="button" class="ghost" id="clear">Clear all</button>
+      </div>
+      <div class="hall-wrap"><div class="hall" id="hall"></div></div>
+    </div>
+
+    <aside class="side">
+      <p id="side-empty">Click a table or item on the plan to edit it.</p>
+      <div id="side-form" hidden>
+        <div id="f-table">
+          <div class="field"><label for="f-name">Table name</label><input id="f-name" type="text" maxlength="30"></div>
+          <div class="field"><label>Seats</label>
+            <div class="stepper">
+              <button type="button" id="seat-minus" aria-label="Fewer seats">−</button>
+              <input type="number" id="f-seats" min="2" max="16" readonly>
+              <button type="button" id="seat-plus" aria-label="More seats">+</button>
+            </div></div>
+          <div class="field"><label for="f-guests">Guests (one name per line)</label><textarea id="f-guests"></textarea></div>
+          <p class="warn" id="f-warn" hidden></p>
+        </div>
+        <button type="button" class="ghost" id="del">Delete this item</button>
+      </div>
+    </aside>
+  </div>
+</section>
+<script src="{% static 'catering/planner.js' %}"></script>
+{% endblock %}

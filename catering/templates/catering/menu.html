@@ -1,0 +1,20 @@
+{% extends "catering/base.html" %}
+{% block title %}Menu · Banana Leaf Catering{% endblock %}
+{% block content %}
+<section class="page">
+  <h1>Our menu</h1>
+  <div class="filters" id="filters">
+    <button class="chip active" data-cat="all">All</button>
+    {% for key, label in categories %}<button class="chip" data-cat="{{ key }}">{{ label }}</button>{% endfor %}
+    <button class="chip" data-veg="1">Veg only</button>
+  </div>
+  <div class="menu-grid" id="menu-grid">
+    {% for i in items %}
+    <div class="dish" data-cat="{{ i.category }}" data-veg="{{ i.is_veg|yesno:'1,0' }}">
+      <span class="dot {% if i.is_veg %}veg{% else %}nonveg{% endif %}" title="{% if i.is_veg %}Vegetarian{% else %}Non-vegetarian{% endif %}"></span>
+      <div><h3>{{ i.name }}</h3><p>{{ i.description }}</p></div>
+    </div>
+    {% empty %}<p>No dishes yet. Run <code>python manage.py seed</code>.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

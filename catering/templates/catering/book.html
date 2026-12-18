@@ -1,0 +1,20 @@
+{% extends "catering/base.html" %}
+{% block title %}Book an event · Banana Leaf Catering{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <h1>Book an event</h1>
+  <p class="lead">Tell us the basics. We call you within a day to confirm the menu.</p>
+  <form method="post" class="form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for f in form %}
+    <div class="field">
+      <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+      {{ f }}
+      {% for e in f.errors %}<small class="err">{{ e }}</small>{% endfor %}
+    </div>
+    {% endfor %}
+    <button class="btn" type="submit">Send booking request</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "catering/base.html" %}
+{% load static %}
+{% block title %}Cost calculator · Banana Leaf Catering{% endblock %}
+{% block content %}
+<section class="page">
+  <h1>Cost calculator</h1>
+  <p class="lead">Pick a package, set your guest count, and add what you need. The estimate updates as you go.</p>
+
+  <div class="calc-grid">
+    <form class="calc-form" onsubmit="return false">
+      <div class="field">
+        <label for="c-pkg">Buffet package</label>
+        <select id="c-pkg">
+          {% for p in packages %}
+          <option value="{{ p.id }}" data-price="{{ p.price_per_head }}" data-min="{{ p.min_guests }}">
+            {{ p.name }} · ₹{{ p.price_per_head }} per guest
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="c-guests">Number of guests</label>
+        <div class="stepper">
+          <button type="button" id="g-minus" aria-label="Fewer guests">−</button>
+          <input type="number" id="c-guests" min="1" max="5000" value="100">
+          <button type="button" id="g-plus" aria-label="More guests">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Extras</label>
+        <div class="opts">
+          {% for e in extras %}
+          <label class="opt">
+            <input type="checkbox" class="extra" data-label="{{ e.label }}" data-type="{{ e.type }}" data-price="{{ e.price }}">
+            <span>{{ e.label }}</span>
+            <em>₹{{ e.price }}{% if e.type == "guest" %} per guest{% elif e.type == "staff" %} per staff{% else %} flat{% endif %}</em>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </form>
+
+    <aside class="calc-sum" aria-live="polite">
+      <h2>Your estimate</h2>
+      <ul id="lines"></ul>
+      <div class="row"><span>Subtotal</span><b id="sub">₹0</b></div>
+      <div class="row"><span>GST (5%)</span><b id="gst">₹0</b></div>
+      <p class="calc-total" id="total">₹0</p>
+      <p class="calc-per" id="per"></p>
+      <p class="warn" id="warn" hidden></p>
+      <a class="btn" id="bookbtn" href="{% url 'book' %}">Book with this estimate</a>
+    </aside>
+  </div>
+</section>
+<script src="{% static 'catering/calculator.js' %}"></script>
+{% endblock %}

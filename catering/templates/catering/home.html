@@ -1,0 +1,88 @@
+{% extends "catering/base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Feed everyone,<br>priced by the plate.</h1>
+  <p class="lead">Slide to your guest count and see what each buffet package costs.</p>
+  <div class="slider">
+    <label for="guests">Guests</label>
+    <input type="range" id="guests" min="10" max="500" step="5" value="100">
+    <output id="guests-out">100</output>
+  </div>
+  <div class="scene" aria-hidden="true">
+    <div class="cube">
+      <span class="f1">🍛</span><span class="f2">🍗</span><span class="f3">🥘</span>
+      <span class="f4">🍮</span><span class="f5">🫓</span><span class="f6">🥗</span>
+    </div>
+  </div>
+</section>
+
+<section class="packages" id="packages">
+  {% for p in packages %}
+  <article class="package" data-id="{{ p.id }}">
+    <h2>{{ p.name }}</h2>
+    <p class="tag">{{ p.tagline }}</p>
+    <p class="rate">₹{{ p.price_per_head }} per guest · minimum {{ p.min_guests }}</p>
+    <p class="total" data-total></p>
+    <ul class="dishes">
+      {% for i in p.items.all %}<li class="{% if i.is_veg %}veg{% else %}nonveg{% endif %}">{{ i.name }}</li>{% endfor %}
+    </ul>
+    <a class="btn" data-book href="{% url 'book' %}?package={{ p.id }}">Book this package</a>
+  </article>
+  {% empty %}
+  <p>No packages yet. Add some in the admin, or run <code>python manage.py seed</code>.</p>
+  {% endfor %}
+</section>
+
+<section class="menu-home" id="menu">
+  <h2 class="menu-title">What's on the table</h2>
+  {% for title, dishes in sections %}{% if dishes %}
+  <h3 class="menu-sec">{{ title }}</h3>
+  <div class="cards">
+    {% for d in dishes %}
+    <article class="dcard">
+      <div class="thumb">
+        {% if d.image %}<img src="{{ d.image.url }}" alt="{{ d.name }}" loading="lazy">{% else %}<span>{{ d.emoji }}</span>{% endif %}
+        <i class="dot {% if d.is_veg %}veg{% else %}nonveg{% endif %}" title="{% if d.is_veg %}Vegetarian{% else %}Non-vegetarian{% endif %}"></i>
+      </div>
+      <h4>{{ d.name }}</h4>
+      <p>{{ d.description }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}{% endfor %}
+</section>
+<section class="reviews" id="reviews">
+  <h2 class="menu-title">What our customers say</h2>
+  {% if review_count %}<p class="rv-avg"><b>{{ review_avg }}</b> / 5 from {{ review_count }} review{{ review_count|pluralize }}</p>{% endif %}
+  {% for m in messages %}<p class="rv-msg {{ m.tags }}">{{ m }}</p>{% endfor %}
+  <div class="rv-grid">
+    {% for r in reviews %}
+    <article class="rv">
+      <p class="rv-stars" aria-label="{{ r.rating }} out of 5">{% for i in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}{% endfor %}</p>
+      <p class="rv-text">{{ r.comment }}</p>
+      <p class="rv-by"><b>{{ r.name }}</b>{% if r.event_type %} · {{ r.get_event_type_display }}{% endif %}</p>
+    </article>
+    {% empty %}
+    <p>No reviews yet. Be the first to share your experience.</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" action="{% url 'review' %}" class="rv-form">
+    {% csrf_token %}
+    <h3>Write a review</h3>
+    <div class="stars-in" role="radiogroup" aria-label="Rating">
+      {% for i in "54321" %}
+      <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" required><label for="star{{ i }}" title="{{ i }} stars">★</label>
+      {% endfor %}
+    </div>
+    <input type="text" name="name" placeholder="Your name" maxlength="80" required>
+    <select name="event_type">
+      <option value="">Event type (optional)</option>
+      {% for v, l in event_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+    </select>
+    <textarea name="comment" rows="3" maxlength="600" placeholder="How was the food and service?" required></textarea>
+    <button class="btn" type="submit">Submit review</button>
+  </form>
+</section>
+{{ package_data|json_script:"package-data" }}
+{% endblock %}

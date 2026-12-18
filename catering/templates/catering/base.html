@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Banana Leaf Catering{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'catering/style.css' %}">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="{% url 'home' %}">Banana Leaf Catering</a>
+    <nav>
+     <a href="{% url 'home' %}#menu">Home</a>
+     <a href="{% url 'calculator' %}">Calculator</a>
+      <a href="{% url 'menu' %}">Menu</a>
+      <a href="{% url 'planner' %}">Seating</a>
+      <a class="btn small" href="{% url 'book' %}">Book an event</a>
+      {% if user.is_staff %}<a href="{% url 'dashboard' %}">Dashboard</a>{% endif %}
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="foot">Banana Leaf Catering · Coimbatore · Call 98765 43210</footer>
+  <script src="{% static 'catering/app.js' %}"></script>
+</body>
+</html>
